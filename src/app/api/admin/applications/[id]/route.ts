@@ -4,7 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ok, fail, handleError } from "@/lib/http";
 import { generateIban } from "@/lib/utils";
-import { accountCurrency, generateCustomerAccountNumber } from "@/lib/account-currency";
+import { accountCurrency } from "@/lib/account-currency";
+import { generateCustomerAccountNumber } from "@/lib/account-currency.server";
 import { sendOnboardingApproved, sendOnboardingRejected, deferEmail } from "@/lib/email";
 import { notify } from "@/lib/notify";
 

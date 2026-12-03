@@ -25,6 +25,7 @@ export const DESTINATION_COUNTRIES: DestinationCountry[] = [
   { code: "PT", label: "Portugal", flag: "🇵🇹", currency: "EUR", accountLabel: "Recipient IBAN", accountPlaceholder: "PT50 0002 0123 ...", iban: true, hint: "Portuguese IBAN and beneficiary bank BIC/SWIFT." },
   { code: "GB", label: "United Kingdom", flag: "🇬🇧", currency: "GBP", accountLabel: "Recipient IBAN", accountPlaceholder: "GB29 NWBK 6016 ...", iban: true, hint: "For an international wire ask the beneficiary for their IBAN and SWIFT/BIC; sort code may also be requested." },
   { code: "CH", label: "Switzerland", flag: "🇨🇭", currency: "CHF", accountLabel: "Recipient IBAN", accountPlaceholder: "CH93 0076 2011 ...", iban: true, hint: "Swiss IBAN and the bank SWIFT/BIC." },
+  { code: "TR", label: "Türkiye", flag: "🇹🇷", currency: "TRY", accountLabel: "Recipient IBAN", accountPlaceholder: "TR33 0006 1005 1978 6457 8413 26", iban: true, hint: "A Turkish IBAN is mandatory (26 characters). Include the receiving bank SWIFT/BIC. Türkiye is outside SEPA; transfers use the international SWIFT route." },
   { code: "US", label: "United States", flag: "🇺🇸", currency: "USD", accountLabel: "Recipient account number", accountPlaceholder: "Account number issued by the receiving bank", iban: false, bankCodeLabel: "ABA routing number", bankCodePlaceholder: "9 digits, issued by the receiving bank", bankCodeRequired: true, hint: "Ask the beneficiary for wire instructions: account number, wire routing number and SWIFT/BIC. ACH and wire routing numbers can differ." },
   { code: "CA", label: "Canada", flag: "🇨🇦", currency: "CAD", accountLabel: "Recipient account number", accountPlaceholder: "Recipient bank account number", iban: false, bankCodeLabel: "Institution / transit numbers", bankCodePlaceholder: "Receiving bank's institution and branch codes", bankCodeRequired: true, hint: "Canadian account, transit/institution details and receiving bank SWIFT/BIC." },
   { code: "AU", label: "Australia", flag: "🇦🇺", currency: "AUD", accountLabel: "Recipient account number", accountPlaceholder: "Recipient bank account number", iban: false, bankCodeLabel: "BSB", bankCodePlaceholder: "Six-digit branch code", bankCodeRequired: true, hint: "Australian account number, BSB and receiving bank SWIFT/BIC." },
@@ -44,6 +45,8 @@ export function normaliseBankId(value: string) {
 export function isValidIbanForCountry(value: string, country: string) {
   const iban = normaliseBankId(value);
   if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) || !iban.startsWith(country)) return false;
+  // Türkiye requires an exact 26-character IBAN; reject malformed lengths before checksum validation.
+  if (country === "TR" && iban.length !== 26) return false;
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   let remainder = 0;
   for (const char of rearranged) {

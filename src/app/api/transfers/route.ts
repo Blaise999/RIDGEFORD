@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
       beneficiary_iban,
       beneficiary_bic,
       beneficiary_email,
+      beneficiary_account_number,
       beneficiary_country,
       beneficiary_address,
       intermediary_bank,
@@ -63,6 +64,8 @@ export async function POST(req: NextRequest) {
     let sepaInstant = false;
     let normalizedIban: string | null = null;
     let vop: string | null = null;
+    let internalRecipientEmail: string | null = null;
+    let internalRecipientAccount: string | null = null;
 
     // ── Bank-style authorisation gate ──────────────────────────────────────
     // The transfer is only created if the user supplies a valid, unused
@@ -141,13 +144,30 @@ export async function POST(req: NextRequest) {
 
     let beneficiary_user_id: string | null = null;
     if (rail === "internal") {
-      if (!beneficiary_email) return fail(400, "Recipient email required");
-      const { data: rec } = await sb
-        .from("users")
-        .select("id, blocked, currency")
-        .ilike("email", beneficiary_email)
+      const recipientIdentifier = String(beneficiary_account_number || beneficiary_email || "").replace(/\s+/g, "").toUpperCase();
+      if (!recipientIdentifier) return fail(400, "Recipient account number or IBAN required");
+      let { data: rec } = await sb.from("users")
+        .select("id, email, blocked, currency, iban, account_number")
+        .eq("account_number", recipientIdentifier)
         .maybeSingle();
-      if (!rec) return fail(404, "No Ridgeford Capital Bank user found with that email");
+      if (!rec) {
+        const normalizedIban = recipientIdentifier.replace(/[^A-Z0-9]/g, "");
+        const result = await sb.from("users")
+          .select("id, email, blocked, currency, iban, account_number")
+          .eq("iban", normalizedIban)
+          .maybeSingle();
+        rec = result.data;
+      }
+      if (!rec && beneficiary_email) {
+        const result = await sb.from("users")
+          .select("id, email, blocked, currency, iban, account_number")
+          .ilike("email", String(beneficiary_email))
+          .maybeSingle();
+        rec = result.data;
+      }
+      if (!rec) return fail(404, "No Ridgeford account found with that account number or IBAN");
+      internalRecipientEmail = rec.email;
+      internalRecipientAccount = rec.iban || rec.account_number || null;
       if (rec.id === u.id) return fail(400, "You can't send money to yourself");
       if (rec.blocked) return fail(400, "Recipient account is not active");
       if (accountCurrency(rec.currency) !== baseCurrency) return fail(400, "Internal transfers between USD and EUR accounts require an FX facility. Choose a recipient with the same account currency.");
@@ -239,9 +259,9 @@ export async function POST(req: NextRequest) {
         } : {}),
         fee,
         beneficiary_name,
-        beneficiary_iban: normalizedIban || beneficiary_iban || null,
+        beneficiary_iban: normalizedIban || beneficiary_iban || internalRecipientAccount || null,
         beneficiary_bic: beneficiary_bic || null,
-        beneficiary_email: beneficiary_email || null,
+        beneficiary_email: beneficiary_email || internalRecipientEmail || null,
         beneficiary_user_id,
         beneficiary_country: beneficiary_country || sepaCountry || null,
         beneficiary_address: beneficiary_address || null,
@@ -268,8 +288,8 @@ export async function POST(req: NextRequest) {
       rail,
       category: "Transfer",
       counterparty_name: beneficiary_name,
-      counterparty_iban: normalizedIban || beneficiary_iban || null,
-      counterparty_email: beneficiary_email || null,
+      counterparty_iban: normalizedIban || beneficiary_iban || internalRecipientAccount || null,
+      counterparty_email: beneficiary_email || internalRecipientEmail || null,
       description: fxQuote
         ? `International FX · ${Number(fxQuote.source_amount).toFixed(2)} ${baseCurrency} → ${Number(fxQuote.recipient_amount).toFixed(2)} ${fxQuote.recipient_currency} · 1 ${baseCurrency} = ${Number(fxQuote.fx_rate).toFixed(6)} ${fxQuote.recipient_currency} · ${reference || memo || "Pending review"}`
         : reference || memo || "Transfer out",

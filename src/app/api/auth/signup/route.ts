@@ -3,7 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hashPassword, signSession, setSessionCookie } from "@/lib/auth";
 import { ok, fail, handleError } from "@/lib/http";
 import { BLOCKED_COUNTRIES } from "@/lib/kyc";
-import { isAccountCurrency, generateCustomerAccountNumber } from "@/lib/account-currency";
+import { isAccountCurrency } from "@/lib/account-currency";
+import { generateCustomerAccountNumber } from "@/lib/account-currency.server";
 import { resolveDesk, recordClaim } from "@/lib/desks";
 
 /**

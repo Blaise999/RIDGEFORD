@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hashPassword, signSession, setSessionCookie } from "@/lib/auth";
 import { ok, fail, handleError } from "@/lib/http";
 import { BLOCKED_COUNTRIES } from "@/lib/kyc";
-import { isAccountCurrency } from "@/lib/account-currency";
+import { isAccountCurrency, generateCustomerAccountNumber } from "@/lib/account-currency";
 import { resolveDesk, recordClaim } from "@/lib/desks";
 
 /**
@@ -55,6 +55,8 @@ export async function POST(req: NextRequest) {
     // mistyped referral code never costs someone their account.
     const desk = await resolveDesk(referral_code);
 
+    const account_number = currency === "USD" ? generateCustomerAccountNumber() : null;
+
     const { data, error } = await sb
       .from("users")
       .insert({
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
         phone: phone || null,
         country: residence_country,
         iban: null,
-        ...(currency === "USD" ? { bic: null, account_number: null, routing_number: null } : {}),
+        ...(currency === "USD" ? { bic: null, account_number, routing_number: null } : {}),
         currency: currency || "EUR",
         locale: currency === "USD" ? "en-US" : "de-DE",
         timezone: currency === "USD" ? "America/Chicago" : "Europe/Berlin",
@@ -79,7 +81,7 @@ export async function POST(req: NextRequest) {
         kyc_status: "not_started",
         email_verified: false,
       })
-      .select("id, email, role, first_name, onboarding_status, currency")
+      .select("id, email, role, first_name, onboarding_status, currency, account_number")
       .single();
 
     if (error || !data) {

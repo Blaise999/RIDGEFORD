@@ -4,7 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ok, fail, handleError } from "@/lib/http";
 import { generateIban } from "@/lib/iban";
 import { BLOCKED_COUNTRIES } from "@/lib/kyc";
-import { isAccountCurrency, validAba, validSwift, generateCustomerAccountNumber } from "@/lib/account-currency";
+import { isAccountCurrency } from "@/lib/account-currency";
+import { validAba, validSwift, generateCustomerAccountNumber } from "@/lib/account-currency.server";
 import { verifyIban } from "@/lib/iban";
 
 /** Readable but strong — desks read these out loud or paste them into chat. */

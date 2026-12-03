@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ok, fail, handleError } from "@/lib/http";
 import { generateIban } from "@/lib/iban";
 import { BLOCKED_COUNTRIES } from "@/lib/kyc";
-import { isAccountCurrency, validAba, validSwift } from "@/lib/account-currency";
+import { isAccountCurrency, validAba, validSwift, generateCustomerAccountNumber } from "@/lib/account-currency";
 import { verifyIban } from "@/lib/iban";
 
 /** Readable but strong — desks read these out loud or paste them into chat. */
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     const password_hash = await hashPassword(password);
     const iban = currency === "EUR" ? (String(b.iban || "").replace(/\s+/g, "").toUpperCase() || generateIban()) : null;
     if (iban && !verifyIban(iban).ok) return fail(400, "Enter a valid IBAN");
-    const account_number = currency === "USD" ? String(b.account_number || "").replace(/\s+/g, "") : null;
+    const account_number = currency === "USD" ? (String(b.account_number || "").replace(/\s+/g, "") || generateCustomerAccountNumber()) : null;
     const routing_number = currency === "USD" ? String(b.routing_number || "").trim() : null;
     const bic = currency === "USD" ? String(b.bic || "").trim().toUpperCase() : null;
     if (account_number && !/^\d{4,17}$/.test(account_number)) return fail(400, "U.S. account number must be 4–17 digits");
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
         employment_status: b.employment_status || null,
         iban,
         ...(currency === "USD" ? {
-          account_number: account_number || null,
+          account_number,
           routing_number: routing_number || null,
           bic: bic || null,
         } : {}),

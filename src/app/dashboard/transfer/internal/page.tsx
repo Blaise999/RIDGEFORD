@@ -16,7 +16,7 @@ export default function InternalPage() {
   useEffect(() => { fetch("/api/auth/me").then(r => r.json()).then(d => {
     if (d?.ok) setCurrency(accountCurrency(d.user?.currency));
   }).catch(() => {}); }, []);
-  const [email, setEmail] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
   const [name, setName] = useState("");
   const [reference, setReference] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,8 +31,8 @@ export default function InternalPage() {
         rail: "internal",
         amount: Number(amount.replace(",", ".")),
         currency,
-        beneficiary_name: name || email,
-        beneficiary_email: email,
+        beneficiary_name: name || accountNumber,
+        beneficiary_account_number: accountNumber.trim(),
         reference,
       });
       if (!okStarted) setErr(otp.error || "Could not start authorisation");
@@ -53,7 +53,7 @@ export default function InternalPage() {
         Send to another Ridgeford Capital Bank user
       </h1>
       <p className="text-[13.5px] text-ink-500 mt-1">
-        {currency === "EUR" ? "Instant and free — just enter the recipient's Ridgeford Capital Bank email." : "Send by email to another USD Ridgeford customer; there is no automatic currency conversion."}
+        {currency === "EUR" ? "Instant and free — use the recipient's Ridgeford account number or IBAN." : "Use the recipient's Ridgeford account number or IBAN; account currencies must match."}
       </p>
 
       <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-500/10 text-brand-700 px-3 py-1.5 text-[12.5px] font-semibold">
@@ -77,13 +77,12 @@ export default function InternalPage() {
         </label>
 
         <label className="block">
-          <span className="text-[12.5px] font-semibold text-ink-700">Recipient email</span>
+          <span className="text-[12.5px] font-semibold text-ink-700">Recipient account number / IBAN</span>
           <input
             required
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="anna@example.com"
+            value={accountNumber}
+            onChange={(e) => setAccountNumber(e.target.value)}
+            placeholder="Enter recipient account number or IBAN"
             className="mt-1.5 w-full h-11 rounded-xl border border-ink-200 bg-panel px-4 text-[15px] outline-none focus:border-gold-500"
           />
         </label>
@@ -93,7 +92,7 @@ export default function InternalPage() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Anna Müller"
+            placeholder="Recipient full name"
             className="mt-1.5 w-full h-11 rounded-xl border border-ink-200 bg-panel px-4 text-[15px] outline-none focus:border-gold-500"
           />
         </label>

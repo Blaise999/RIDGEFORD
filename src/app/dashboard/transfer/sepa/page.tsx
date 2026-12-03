@@ -142,7 +142,7 @@ export default function SepaPage() {
           />
         </Field>
 
-        <Field label="IBAN" hint="Any euro-area or SEPA country. We format and check it as you type.">
+        <Field label="Recipient account number / IBAN" hint="Enter the beneficiary’s IBAN (their international account number). We format and validate it as you type.">
           <input
             required
             value={iban}

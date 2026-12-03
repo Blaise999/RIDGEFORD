@@ -206,7 +206,7 @@ export default function InternationalPage() {
           <div className="flex items-center justify-between gap-3"><h2 className="font-bold text-[19px] text-ink-900">Bank details for {destination.label}</h2><span className="text-[13px] text-ink-500">{destination.flag} {destination.currency}</span></div>
           <p className="rounded-xl bg-ink-50 text-[12.5px] text-ink-600 p-3">{destination.hint} Always confirm the exact wire instructions with the recipient.</p>
           <Field label="Beneficiary full legal name"><input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name as held by the receiving bank" className="field-input" /></Field>
-          <Field label={destination.accountLabel}><input required maxLength={70} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder={destination.accountPlaceholder} className="field-input tabular-nums" /></Field>
+          <Field label={`Recipient ${destination.accountLabel}`}><input required maxLength={70} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder={destination.accountPlaceholder} className="field-input tabular-nums" /></Field>
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="Receiving bank SWIFT / BIC"><input required maxLength={11} value={bic} onChange={(e) => setBic(e.target.value.toUpperCase())} placeholder="Bank-issued BIC" className="field-input uppercase tabular-nums" /></Field>
             <Field label="Receiving bank name"><input required maxLength={120} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Bank name" className="field-input" /></Field>

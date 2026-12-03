@@ -15,6 +15,8 @@ type U = {
   iban: string | null;
   currency: "EUR" | "USD";
   account_number: string | null;
+  routing_number: string | null;
+  bic: string | null;
   balance_checking: number | string;
   balance_savings: number | string;
   created_at: string;
@@ -105,12 +107,14 @@ export default function AdminUsersPage() {
         ) : users.length === 0 ? (
           <div className="p-10 text-center text-[14px] text-ink-500">No users found.</div>
         ) : (
-          <table className="w-full text-left min-w-[720px]">
+          <table className="w-full text-left min-w-[1040px]">
             <thead className="bg-ink-50/60 text-[11.5px] font-semibold uppercase tracking-wide text-ink-500">
               <tr>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Account</th>
+                <th className="px-5 py-3">Account type</th>
+                <th className="px-5 py-3">Account number / IBAN</th>
+                <th className="px-5 py-3">Routing / SWIFT</th>
                 <th className="px-5 py-3">Balance</th>
                 <th className="px-5 py-3">Joined</th>
                 <th className="px-5 py-3">Status</th>
@@ -142,6 +146,8 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-5 py-3 text-[13.5px] text-ink-700">{u.email}</td>
                     <td className="px-5 py-3"><span className="rounded-md bg-white/10 px-2 py-1 text-[11px] font-bold">{u.currency === "USD" ? "$ USD" : "€ EUR"}</span></td>
+                    <td className="px-5 py-3 text-[12px] font-mono text-ink-700">{u.currency === "USD" ? (u.account_number || "Not assigned") : (u.iban || "Not assigned")}</td>
+                    <td className="px-5 py-3 text-[12px] text-ink-700"><div>{u.routing_number || "—"}</div><div className="font-mono">{u.bic || "—"}</div></td>
                     <td className="px-5 py-3 text-[13.5px] font-semibold text-ink-900 tabular-nums">
                       {fmtMoney(Number(u.balance_checking) + Number(u.balance_savings), u.currency === "USD" ? "USD" : "EUR")}
                     </td>

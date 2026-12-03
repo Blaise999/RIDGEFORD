@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ok, fail, handleError } from "@/lib/http";
 import { generateIban } from "@/lib/utils";
-import { accountCurrency } from "@/lib/account-currency";
+import { accountCurrency, generateCustomerAccountNumber } from "@/lib/account-currency";
 import { sendOnboardingApproved, sendOnboardingRejected, deferEmail } from "@/lib/email";
 import { notify } from "@/lib/notify";
 
@@ -57,7 +57,7 @@ export async function POST(
 
     const { data: user, error: userError } = await sb
       .from("users")
-      .select("id,email,first_name,onboarding_status,role,iban,currency")
+      .select("id,email,first_name,onboarding_status,role,iban,currency,account_number")
       .eq("id", id)
       .single();
 
@@ -75,7 +75,9 @@ export async function POST(
       let iban = user.iban;
       if (currency === "USD") {
         const { error: updErr } = await sb.from("users").update({
-          iban: null, bic: null, email_verified: true, onboarding_status: "APPROVED",
+          iban: null,
+          account_number: user.account_number || generateCustomerAccountNumber(),
+          email_verified: true, onboarding_status: "APPROVED",
           reviewed_at: now, reviewed_by: admin.id, rejection_reason: null,
         }).eq("id", id);
         if (updErr) return fail(500, updErr.message);

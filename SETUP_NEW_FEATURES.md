@@ -10,7 +10,7 @@ This bundle adds three things:
 3. **Better emails + logo** — the real Crest Capital logo is embedded in
    every email, the brand colours were corrected, and the receipt now
    has an official stamped header.
-
+sss
 ---
 
 ## 1. Run the database migration (REQUIRED)

@@ -1,0 +1,20 @@
+{
+  "name": "ridgeford",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "COINGECKO_API_KEY": "",
+    "MAIL_FROM": "Ridgeford Capital Bank <noreply@ridgefordbank.com>",
+    "NEXT_PUBLIC_APP_URL": "https://ridgefordbank.com",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_w0YC8Fyrz39_cfhmUZI_PA_WgscQdoi",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://byuokzoxfavaobdzvdpx.supabase.co",
+    "SUPABASE_URL": "https://byuokzoxfavaobdzvdpx.supabase.co"
+  }
+}
